@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Trek Check-in · Candidates</title>
+  <meta name="description" content="Fast attendance management for camping and trekking events">
+  <meta name="theme-color" content="#1f5f4a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="images/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="images/icon-192.png">
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="preconnect" href="https://script.google.com" crossorigin>
+  <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js" as="script" crossorigin>
+  <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js" as="script" crossorigin>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    /* Critical shell so the first paint is instant, even before JS arrives */
+    html,body{margin:0;background:#f3f5f0}
+    @media (prefers-color-scheme:dark){html,body{background:#0f1612}}
+    .boot{display:flex;align-items:center;justify-content:center;min-height:100vh;font:600 16px system-ui,sans-serif;color:#1f5f4a}
+    .boot.err{color:#b3261e;text-align:center;padding:24px}
+  </style>
+</head>
+<body>
+  <div id="root"><div class="boot">Loading candidates…</div></div>
+  <noscript><div class="boot err">JavaScript is required to run this app.</div></noscript>
+
+  <script>
+    (function () {
+      function fail() {
+        var r = document.getElementById('root');
+        r.innerHTML = '<div class="boot err">Could not load the app.<br>Check your connection and reload.</div>';
+      }
+      function load(src, ok, bad, ordered) {
+        var s = document.createElement('script');
+        s.src = src; if (ordered) s.async = false;
+        s.onload = ok; s.onerror = bad;
+        document.head.appendChild(s);
+      }
+      function tryList(list, done) {
+        var i = 0;
+        (function next() { if (i >= list.length) return fail(); load(list[i++], done, next); })();
+      }
+      var REACT = [
+        'https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js',
+        'https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js'
+      ];
+      var DOM = [
+        'https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js',
+        'https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js'
+      ];
+      var LOCAL = ['js/config.js', 'js/store.js', 'js/api.js', 'js/app.js'];
+      tryList(REACT, function () {
+        tryList(DOM, function () {
+          // async=false: downloads in parallel, executes in order
+          LOCAL.forEach(function (src) { load(src, null, fail, true); });
+        });
+      });
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('sw.js').catch(function () {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
